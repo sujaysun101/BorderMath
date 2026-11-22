@@ -1,200 +1,256 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import { Shield, MapPin, FileText, Globe, ArrowRight, CheckCircle, Clock, Zap } from 'lucide-react';
-import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { auth } from '../firebase';
-import { cn } from '../lib/utils';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Shield, MapPin, FileText, Globe, ArrowRight, CheckCircle, Building2, X, Lock } from 'lucide-react';
+import { useAuth } from '../lib/authContext';
 
 export default function LandingPage() {
-  const login = () => {
-    const provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider);
+  const { authConfig, signInWithMicrosoft, signInDev, error: ctxError } = useAuth();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [email, setEmail] = useState('sujay@bordermath.io');
+  const [displayName, setDisplayName] = useState('Sujay');
+  const [submitting, setSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const handleAzureSignIn = async () => {
+    setAuthError(null);
+    setSubmitting(true);
+    try {
+      await signInWithMicrosoft();
+    } catch (e: any) {
+      setAuthError(e?.message || 'Microsoft Entra ID sign-in failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDevSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setSubmitting(true);
+    try {
+      await signInDev(email, displayName);
+    } catch (err: any) {
+      setAuthError(err?.message || 'Sign-in failed. Is BorderMath-middleware running on port 8080?');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#F5F2ED] text-[#141414] font-sans selection:bg-orange-100">
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-8 py-6 flex justify-between items-center mix-blend-difference invert">
+      <nav className="fixed top-0 w-full z-40 px-8 py-6 flex justify-between items-center bg-[#F5F2ED]/80 backdrop-blur-md border-b border-black/5">
         <div className="flex items-center gap-2">
-          <Globe size={24} />
-          <span className="text-xl font-serif italic tracking-tight">Bordermath</span>
+          <Globe size={24} className="text-orange-600" />
+          <span className="text-xl font-serif italic tracking-tight">BorderMath</span>
+          <span className="ml-2 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-black/5 text-black/60">
+            Multi-Tenant v2
+          </span>
         </div>
-        <button 
-          onClick={login}
-          className="text-[10px] font-bold uppercase tracking-widest border border-[#F5F2ED]/20 px-6 py-2 rounded-full hover:bg-[#F5F2ED] hover:text-[#141414] transition-all"
+        <button
+          onClick={() => setShowAuthModal(true)}
+          className="text-[10px] font-bold uppercase tracking-widest bg-[#141414] text-white px-6 py-2.5 rounded-full hover:bg-orange-600 transition-all cursor-pointer"
         >
           Sign In
         </button>
       </nav>
 
       {/* Hero Section */}
-      <section className="relative h-screen flex flex-col justify-center px-8 md:px-24 pt-20">
+      <section className="relative min-h-screen flex flex-col justify-center px-8 md:px-24 pt-28 pb-16">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
           >
             <div className="flex items-center gap-3 mb-6">
               <span className="w-12 h-[1px] bg-orange-600" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-orange-600">Strategic Global Mobility</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-orange-600">
+                Strategic Global Mobility
+              </span>
             </div>
-            <h1 className="text-[12vw] md:text-[8vw] font-serif italic leading-[0.85] tracking-tighter mb-8 bg-clip-text">
+            <h1 className="text-[11vw] md:text-[7vw] font-serif italic leading-[0.88] tracking-tighter mb-8">
               Global <br />
               <span className="relative">
                 Mobility.
-                <motion.svg 
-                  className="absolute -bottom-4 left-0 w-full"
+                <motion.svg
+                  className="absolute -bottom-3 left-0 w-full"
                   viewBox="0 0 400 20"
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1 }}
-                  transition={{ duration: 2, delay: 0.5 }}
+                  transition={{ duration: 1.8, delay: 0.3 }}
                 >
-                  <path d="M0 10 Q100 0 200 10 T400 10" fill="none" stroke="#ea580c" strokeWidth="2" opacity="0.3" />
+                  <path d="M0 10 Q100 0 200 10 T400 10" fill="none" stroke="#ea580c" strokeWidth="2.5" opacity="0.4" />
                 </motion.svg>
               </span>
             </h1>
-            <p className="text-lg md:text-xl font-light leading-relaxed opacity-60 mb-12 max-w-lg">
-              Manage your presence across 190+ jurisdictions. Calculate rolling windows, track application timelines, and navigate global boundaries with mathematical certainty.
+            <p className="text-lg md:text-xl font-light leading-relaxed opacity-65 mb-10 max-w-lg">
+              Manage presence across 190+ jurisdictions. Powered by a Rust compliance engine, Go multi-tenant gateway, and Microsoft Entra ID enterprise authentication.
             </p>
-            <div className="flex flex-col sm:flex-row gap-6">
-              <button 
-                onClick={login}
-                className="group relative bg-[#141414] text-white px-10 py-5 rounded-full text-xs font-bold uppercase tracking-widest overflow-hidden transition-all hover:scale-105"
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+              <button
+                onClick={() => setShowAuthModal(true)}
+                className="group relative bg-[#141414] text-white px-10 py-5 rounded-full text-xs font-bold uppercase tracking-widest overflow-hidden transition-all hover:scale-105 cursor-pointer"
               >
                 <span className="relative z-10 flex items-center gap-3">
-                  Start Planning <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  Launch Workspace <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                 </span>
-                <motion.div 
-                  className="absolute inset-0 bg-orange-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
-                />
+                <div className="absolute inset-0 bg-orange-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
               </button>
-              <div className="flex items-center gap-4 px-6 py-4 bg-white/50 backdrop-blur-sm rounded-full border border-black/5">
-                <div className="flex -space-x-2">
-                  {[1, 2, 3].map(i => (
-                    <div key={i} className="w-8 h-8 rounded-full border-2 border-[#F5F2ED] bg-gray-200 overflow-hidden">
-                      <img src={`https://i.pravatar.cc/100?u=${i}`} alt="" referrerPolicy="no-referrer" />
-                    </div>
-                  ))}
-                </div>
-                <span className="text-[10px] font-bold uppercase opacity-40">Trusted by 2k+ Digital Nomads</span>
+              <div className="flex items-center gap-3 px-5 py-3.5 bg-white/70 rounded-full border border-black/5">
+                <Shield size={16} className="text-orange-600" />
+                <span className="text-[10px] font-bold uppercase tracking-wider opacity-60">
+                  Entra ID SSO + Tenant Isolation
+                </span>
               </div>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-            className="relative hidden md:block"
+            transition={{ duration: 0.9, ease: 'easeOut' }}
+            className="relative"
           >
-            <div className="relative z-10 rounded-[3rem] overflow-hidden border border-black/5 shadow-2xl skew-x-[-2deg]">
-              <img 
-                src="https://images.unsplash.com/photo-1544027993-37dbfe43562a?auto=format&fit=crop&q=80&w=1000" 
-                alt="Global Travel Strategy" 
-                className="w-full grayscale hover:grayscale-0 transition-all duration-1000"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#F5F2ED] via-transparent to-transparent opacity-20" />
-            </div>
-            
-            {/* Floating Tags */}
-            <motion.div 
-              animate={{ y: [0, -10, 0] }}
-              transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-              className="absolute -top-10 -right-10 bg-white p-6 rounded-3xl shadow-xl border border-black/5 z-20"
-            >
-              <div className="flex items-center gap-4">
+            <div className="bg-white rounded-[2.5rem] p-8 shadow-2xl border border-black/5 space-y-6">
+              <div className="flex items-center justify-between border-b border-black/5 pb-5">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest opacity-40">Polyglot Architecture</p>
+                  <p className="text-2xl font-serif italic">Zero-Trust Compliance Stack</p>
+                </div>
                 <div className="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center text-green-600">
                   <CheckCircle size={24} />
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase opacity-30">Legality Score</p>
-                  <p className="text-lg font-serif italic">100% Compliant</p>
-                </div>
               </div>
-            </motion.div>
 
-            <motion.div 
-              animate={{ y: [0, 10, 0] }}
-              transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 1 }}
-              className="absolute bottom-20 -left-10 bg-[#141414] text-white p-6 rounded-3xl shadow-xl z-20"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-orange-500">
-                  <Clock size={24} />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase opacity-30">Next Renewal</p>
-                  <p className="text-lg font-serif italic text-orange-500">In 14 Days</p>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[
+                  { icon: Shield, title: 'Go API Gateway', desc: 'Microsoft Entra ID JWKS, Tenant RBAC & Rate Limiting' },
+                  { icon: MapPin, title: 'Rust Math Engine', desc: 'Exact 90/180 Schengen & 183-Day Tax Residency' },
+                  { icon: FileText, title: 'Python Vault Service', desc: 'Tenant-Isolated Document Vault, Live FX & Regs' },
+                  { icon: Building2, title: 'Multi-Tenant Orgs', desc: 'Switch workspaces, invite teams, audit every change' },
+                ].map((item) => (
+                  <div key={item.title} className="p-4 rounded-2xl bg-[#F5F2ED]/70 border border-black/5">
+                    <item.icon size={18} className="text-orange-600 mb-2" />
+                    <p className="text-xs font-bold uppercase tracking-wider mb-1">{item.title}</p>
+                    <p className="text-xs opacity-60 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Features Grid */}
-      <section className="px-8 md:px-24 py-32 bg-white rounded-[4rem] mx-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-24 text-center">
-            <h2 className="text-[6vw] md:text-[4vw] font-serif italic leading-none mb-6">Built for the Global Citizen.</h2>
-            <p className="text-lg opacity-40 max-w-xl mx-auto">Modern tools for modern boundaries.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            <div className="space-y-6">
-              <div className="w-16 h-16 bg-[#F5F2ED] rounded-3xl flex items-center justify-center text-[#141414]">
-                <Zap size={32} />
-              </div>
-              <h3 className="text-2xl font-serif italic">Rolling Window Math.</h3>
-              <p className="text-sm leading-relaxed opacity-60">
-                Whether it's Schengen's 90/180, US 6-month rules, or UK annual limits, our algorithm tracks your days across all jurisdictional boundaries.
-              </p>
-            </div>
-            <div className="space-y-6">
-              <div className="w-16 h-16 bg-[#F5F2ED] rounded-3xl flex items-center justify-center text-[#141414]">
-                <Shield size={32} />
-              </div>
-              <h3 className="text-2xl font-serif italic">The Document Vault.</h3>
-              <p className="text-sm leading-relaxed opacity-60">
-                Encrypted storage for passports and visas. Receive predictive alerts months before your documentation loses validity.
-              </p>
-            </div>
-            <div className="space-y-6">
-              <div className="w-16 h-16 bg-[#F5F2ED] rounded-3xl flex items-center justify-center text-[#141414]">
-                <Globe size={32} />
-              </div>
-              <h3 className="text-2xl font-serif italic">Smart Pivot Strategy.</h3>
-              <p className="text-sm leading-relaxed opacity-60">
-                When you hit your limits, let our strategy engine suggest non-compliance-reset countries like Turkey, Georgia, or Cyprus.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="px-8 md:px-24 py-32 text-center">
-        <div className="max-w-2xl mx-auto">
-          <Globe size={48} className="mx-auto mb-8 opacity-20" />
-          <h2 className="text-4xl font-serif italic mb-8">Ready to borderless?</h2>
-          <button 
-            onClick={login}
-            className="bg-[#141414] text-white px-12 py-6 rounded-full text-xs font-bold uppercase tracking-[0.3em] hover:scale-105 transition-all shadow-xl"
+      {/* Sign In Modal */}
+      <AnimatePresence>
+        {showAuthModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           >
-            Join Bordermath
-          </button>
-          <div className="mt-24 pt-12 border-t border-black/5 flex flex-col md:flex-row justify-between items-center gap-8">
-            <span className="text-[10px] font-bold uppercase opacity-30">© 2026 Bordermath Strategic Planner</span>
-            <div className="flex gap-8">
-              <a href="#" className="text-[10px] font-bold uppercase opacity-30 hover:opacity-100 transition-opacity">Privacy</a>
-              <a href="#" className="text-[10px] font-bold uppercase opacity-30 hover:opacity-100 transition-opacity">Terms</a>
-              <a href="#" className="text-[10px] font-bold uppercase opacity-30 hover:opacity-100 transition-opacity">API</a>
-            </div>
-          </div>
-        </div>
-      </footer>
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-[#F5F2ED] border border-black/10 rounded-[2rem] p-8 w-full max-w-md shadow-2xl relative"
+            >
+              <button
+                onClick={() => setShowAuthModal(false)}
+                className="absolute top-6 right-6 p-2 rounded-full hover:bg-black/5 transition-colors cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="flex items-center gap-2 mb-2">
+                <Lock size={16} className="text-orange-600" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-orange-600">
+                  Enterprise Identity
+                </span>
+              </div>
+              <h2 className="text-3xl font-serif italic mb-2">Sign in to BorderMath</h2>
+              <p className="text-xs opacity-60 mb-6">
+                Authenticate via Microsoft Entra ID (Azure AD) or use local workspace sign-in for development.
+              </p>
+
+              {(authError || ctxError) && (
+                <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+                  {authError || ctxError}
+                </div>
+              )}
+
+              {/* Microsoft Entra ID Button */}
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleAzureSignIn}
+                className="w-full flex items-center justify-center gap-3 bg-[#141414] text-white py-3.5 px-5 rounded-2xl text-xs font-bold uppercase tracking-widest hover:bg-[#2a2a2a] transition-all cursor-pointer disabled:opacity-50"
+              >
+                <svg width="16" height="16" viewBox="0 0 21 21" fill="none">
+                  <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+                  <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+                  <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+                  <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+                </svg>
+                Continue with Microsoft Entra ID
+              </button>
+
+              {!authConfig?.azure.enabled && (
+                <p className="text-[10px] opacity-45 mt-2 text-center">
+                  Azure SSO activates automatically once <code>AZURE_TENANT_ID</code> &amp; <code>AZURE_CLIENT_ID</code> are set in middleware.
+                </p>
+              )}
+
+              {/* Local Dev Hybrid Sign-In */}
+              {(authConfig?.dev_auth_enabled ?? true) && (
+                <>
+                  <div className="my-6 flex items-center gap-3">
+                    <div className="h-[1px] flex-1 bg-black/10" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest opacity-40">
+                      Or Local Dev JWT
+                    </span>
+                    <div className="h-[1px] flex-1 bg-black/10" />
+                  </div>
+
+                  <form onSubmit={handleDevSignIn} className="space-y-3">
+                    <div>
+                      <label className="text-[10px] font-bold uppercase opacity-50 block mb-1">Work Email</label>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full bg-white border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-orange-600"
+                        placeholder="you@company.com"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase opacity-50 block mb-1">Display Name</label>
+                      <input
+                        type="text"
+                        required
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        className="w-full bg-white border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-orange-600"
+                        placeholder="Your Name"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="w-full bg-orange-600 text-white py-3.5 rounded-2xl text-xs font-bold uppercase tracking-widest hover:bg-orange-700 transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      {submitting ? 'Authenticating...' : 'Enter Workspace'}
+                    </button>
+                  </form>
+                </>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
