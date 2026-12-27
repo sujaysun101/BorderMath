@@ -178,7 +178,7 @@ export const api = {
   },
 
   // Intelligence
-  getFxRates: () => request<{ rates: ExchangeRate[]; source: string }>('/api/v1/fx/rates'),
+  getFxRates: () => request<{ rates: ExchangeRate[]; source: string; updated_at?: number; stale?: boolean }>('/api/v1/fx/rates'),
   getRegulations: (citizenships?: string[]) => {
     const q = citizenships && citizenships.length ? `?citizenships=${encodeURIComponent(citizenships.join(','))}` : '';
     return request<{ regulations: RegulationChange[] }>(`/api/v1/regulations${q}`);
