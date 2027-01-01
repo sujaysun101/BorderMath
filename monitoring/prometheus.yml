@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: bordermath-middleware
+    static_configs:
+      - targets: ["middleware:8080"]
+  - job_name: bordermath-data-service
+    static_configs:
+      - targets: ["data-service:8082"]
